@@ -647,7 +647,7 @@
         // Yedekli Gemini API Çağrısı
         async function callGeminiAPI(partsArray, overrideKey = null) {
             const activeKey = overrideKey || settings.apiKey;
-            const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+            const models = ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-2.5-flash'];
             let lastError = '';
 
             for (const model of models) {
