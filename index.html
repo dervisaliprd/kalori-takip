@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0f172a">
+    <title>FitAI Koç</title>
+    <link rel="manifest" href="manifest.json">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #0f172a; color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        /* iPhone X çentik (notch) uyumu */
+        .safe-top { padding-top: env(safe-area-inset-top, 20px); }
+        .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 20px); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between select-none">
+
+    <!-- Üst Başlık -->
+    <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-4 py-3 flex justify-between items-center sticky top-0 z-20 safe-top">
+        <div>
+            <h1 class="text-lg font-bold bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent">FitAI Takip</h1>
+            <p id="currentDate" class="text-xs text-slate-400"></p>
+        </div>
+        <button onclick="openSettings()" class="p-2 bg-slate-800 rounded-full text-slate-300 hover:text-white active:scale-95 transition">
+            ⚙️
+        </button>
+    </header>
+
+    <!-- Ana İçerik Alanı -->
+    <main class="flex-1 p-4 pb-24 max-w-md mx-auto w-full">
+
+        <!-- SEKME 1: GÜNLÜK TAKİP -->
+        <div id="tab-dashboard" class="tab-content active space-y-4">
+            
+            <!-- Kalori ve Makro Özeti -->
+            <div class="bg-slate-800/80 border border-slate-700/60 rounded-2xl p-4 shadow-lg">
+                <div class="flex justify-between items-end mb-2">
+                    <div>
+                        <span class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Günlük Kalori</span>
+                        <div class="text-2xl font-extrabold text-white">
+                            <span id="calConsumed">0</span> <span class="text-sm font-normal text-slate-400">/ <span id="calTargetDisplay">2500</span> kcal</span>
+                        </div>
+                    </div>
+                    <button onclick="resetDay()" class="text-xs text-rose-400 bg-rose-500/10 px-2.5 py-1 rounded-lg border border-rose-500/20">Günü Sıfırla</button>
+                </div>
+                
+                <!-- İlerleme Çubuğu -->
+                <div class="w-full bg-slate-900 rounded-full h-3 mb-4 overflow-hidden">
+                    <div id="calProgressBar" class="bg-gradient-to-r from-emerald-500 to-cyan-400 h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+
+                <!-- Makrolar -->
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="bg-slate-900/70 p-2.5 rounded-xl border border-slate-700/40">
+                        <div class="text-xs text-slate-400">Protein</div>
+                        <div class="font-bold text-emerald-400 text-sm mt-0.5"><span id="proConsumed">0</span> / <span id="proTargetDisplay">180</span>g</div>
+                    </div>
+                    <div class="bg-slate-900/70 p-2.5 rounded-xl border border-slate-700/40">
+                        <div class="text-xs text-slate-400">Karbonhidrat</div>
+                        <div class="font-bold text-amber-400 text-sm mt-0.5"><span id="carbConsumed">0</span>g</div>
+                    </div>
+                    <div class="bg-slate-900/70 p-2.5 rounded-xl border border-slate-700/40">
+                        <div class="text-xs text-slate-400">Yağ</div>
+                        <div class="font-bold text-rose-400 text-sm mt-0.5"><span id="fatConsumed">0</span>g</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Su Takibi -->
+            <div class="bg-slate-800/80 border border-slate-700/60 rounded-2xl p-4 shadow-lg">
+                <div class="flex justify-between items-center mb-3">
+                    <div>
+                        <h2 class="font-bold text-cyan-400 flex items-center gap-1.5">💧 Su Tüketimi</h2>
+                        <p class="text-xs text-slate-400">Hedef: <span id="waterTargetDisplay">3000</span> ml</p>
+                    </div>
+                    <div class="text-xl font-bold text-white"><span id="waterConsumed">0</span> <span class="text-xs text-slate-400">ml</span></div>
+                </div>
+                <div class="w-full bg-slate-900 rounded-full h-2.5 mb-3 overflow-hidden">
+                    <div id="waterProgressBar" class="bg-cyan-500 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <button onclick="addWater(250)" class="bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/30 py-2 rounded-xl text-sm font-semibold active:scale-95 transition">+250 ml</button>
+                    <button onclick="addWater(500)" class="bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/30 py-2 rounded-xl text-sm font-semibold active:scale-95 transition">+500 ml</button>
+                    <button onclick="addWater(-250)" class="bg-slate-700/50 text-slate-300 py-2 rounded-xl text-sm font-semibold active:scale-95 transition">-250 ml</button>
+                </div>
+            </div>
+
+            <!-- Adım Takibi -->
+            <div class="bg-slate-800/80 border border-slate-700/60 rounded-2xl p-4 shadow-lg">
+                <div class="flex justify-between items-center mb-3">
+                    <div>
+                        <h2 class="font-bold text-amber-400 flex items-center gap-1.5">👟 Adım Sayısı</h2>
+                        <p class="text-xs text-slate-400">Hedef: 10.000 adım</p>
+                    </div>
+                    <div class="text-xl font-bold text-white"><span id="stepsCount">0</span></div>
+                </div>
+                <div class="grid grid-cols-3 gap-2 mb-2">
+                    <button onclick="addSteps(1000)" class="bg-amber-500/20 text-amber-300 border border-amber-500/30 py-2 rounded-xl text-xs font-semibold active:scale-95 transition">+1.000</button>
+                    <button onclick="addSteps(2500)" class="bg-amber-500/20 text-amber-300 border border-amber-500/30 py-2 rounded-xl text-xs font-semibold active:scale-95 transition">+2.500</button>
+                    <button onclick="addSteps(5000)" class="bg-amber-500/20 text-amber-300 border border-amber-500/30 py-2 rounded-xl text-xs font-semibold active:scale-95 transition">+5.000</button>
+                </div>
+                <div class="flex gap-2 mt-2">
+                    <input type="number" id="manualStepsInput" placeholder="Manuel adım gir..." class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400">
+                    <button onclick="setManualSteps()" class="bg-amber-500 text-slate-950 font-bold px-4 py-2 rounded-xl text-sm active:scale-95 transition">Ekle</button>
+                </div>
+            </div>
+
+            <!-- Bugün Yenilenler Listesi -->
+            <div class="bg-slate-800/80 border border-slate-700/60 rounded-2xl p-4 shadow-lg">
+                <h2 class="font-bold text-slate-200 mb-2 text-sm">Bugün Eklenen Öğünler</h2>
+                <ul id="mealHistoryList" class="space-y-2 text-sm text-slate-300">
+                    <li class="text-slate-500 text-xs italic">Henüz öğün eklenmedi.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- SEKME 2: FOTOĞRAFTAN KALORİ ANALİZİ -->
+        <div id="tab-camera" class="tab-content space-y-4">
+            <div class="bg-slate-800/80 border border-slate-700/60 rounded-2xl p-4 text-center space-y-4">
+                <h2 class="font-bold text-lg text-emerald-400">📸 Fotoğraftan Kalori Hesabı</h2>
+                <p class="text-xs text-slate-400">Tabağının fotoğrafını çek veya galeriden seç. Yapay zeka porsiyonları analiz edip makroları hesaplasın.</p>
+                
+                <!-- Kamera / Dosya Seçici -->
+                <label class="block w-full cursor-pointer bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-bold py-3.5 px-4 rounded-xl shadow-lg active:scale-95 transition">
+                    📷 Kamerayı Aç / Fotoğraf Seç
+                    <input type="file" id="foodImageInput" accept="image/*" capture="environment" class="hidden" onchange="previewAndAnalyzeImage(event)">
+                </label>
+
+                <!-- Önizleme -->
+                <div id="imagePreviewContainer" class="hidden space-y-3">
+                    <img id="foodImagePreview" class="w-full h-56 object-cover rounded-xl border border-slate-600 mx-auto" />
+                    <button id="analyzeBtn" onclick="analyzeFoodWithGemini()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 rounded-xl shadow transition">
+                        ✨ Yapay Zeka ile Analiz Et
+                    </button>
+                </div>
+
+                <!-- Yükleniyor -->
+                <div id="cameraLoading" class="hidden py-6 text-center">
+                    <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-emerald-400 mx-auto mb-2"></div>
+                    <p class="text-sm text-emerald-400 font-medium">Tabak analiz ediliyor, makrolar hesaplanıyor...</p>
+                </div>
+
+                <!-- Sonuç Kartı -->
+                <div id="analysisResultCard" class="hidden bg-slate-900 border border-emerald-500/40 rounded-xl p-4 text-left space-y-3">
+                    <h3 id="detectedFoodName" class="font-bold text-base text-white"></h3>
+                    <p id="detectedFoodDesc" class="text-xs text-slate-400"></p>
+                    <div class="grid grid-cols-4 gap-1.5 text-center bg-slate-800 p-2.5 rounded-lg">
+                        <div><span class="block text-[10px] text-slate-400">Kalori</span><strong id="resCal" class="text-emerald-400 text-sm">0</strong></div>
+                        <div><span class="block text-[10px] text-slate-400">Protein</span><strong id="resPro" class="text-white text-sm">0g</strong></div>
+                        <div><span class="block text-[10px] text-slate-400">Karb</span><strong id="resCarb" class="text-white text-sm">0g</strong></div>
+                        <div><span class="block text-[10px] text-slate-400">Yağ</span><strong id="resFat" class="text-white text-sm">0g</strong></div>
+                    </div>
+                    <button onclick="addAnalyzedMealToDaily()" class="w-full bg-emerald-500 text-slate-950 font-bold py-2.5 rounded-lg text-sm active:scale-95 transition">
+                        ➕ Günlük Takibime Ekle
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEKME 3: AI KOÇ & ÖDEM ATTIRICI TARİFLER -->
+        <div id="tab-coach" class="tab-content space-y-4">
+            <div class="bg-slate-800/80 border border-slate-700/60 rounded-2xl p-4 space-y-3">
+                <h2 class="font-bold text-lg text-cyan-400">🤖 AI Beslenme Koçu & Kürler</h2>
+                <p class="text-xs text-slate-400">Kalan makrolarına göre öğün iste veya ödem atmak için hızlı tarif üret.</p>
+
+                <!-- Hızlı Hazır Butonlar -->
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="quickPrompt('Ödem attırıcı, hızlı hazırlanan ve evde kolayca bulunabilecek malzemelerle 2 farklı detoks/ödem kürü tarifi ver.')" class="bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 p-2.5 rounded-xl text-xs font-semibold text-left active:scale-95 transition">
+                        🌿 Ödem Attırıcı Tarif Ver
+                    </button>
+                    <button onclick="askMacroBasedMeal()" class="bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 p-2.5 rounded-xl text-xs font-semibold text-left active:scale-95 transition">
+                        🍗 Kalan Makroma Göre Öğün
+                    </button>
+                </div>
+
+                <!-- Malzeme Yazma Alanı -->
+                <div class="space-y-2 pt-2">
+                    <label class="text-xs text-slate-300 font-medium">Evdeki malzemeleri yaz veya soru sor:</label>
+                    <textarea id="coachInput" rows="3" placeholder="Örn: Dolapta tavuk göğsü, bulgur, yumurta ve yoğurt var. Yüksek proteinli pratik ne yapabilirim?" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-cyan-400"></textarea>
+                    <button onclick="sendCoachMessage()" class="w-full bg-gradient-to-r from-cyan-500 to-blue-500 text-slate-950 font-bold py-3 rounded-xl text-sm active:scale-95 transition">
+                        Tarif / Öneri Üret
+                    </button>
+                </div>
+
+                <!-- Koç Yanıt Alanı -->
+                <div id="coachLoading" class="hidden py-4 text-center">
+                    <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-cyan-400 mx-auto mb-2"></div>
+                    <p class="text-xs text-cyan-400">Koç senin için hazırlıyor...</p>
+                </div>
+                <div id="coachResponseBox" class="hidden bg-slate-900 border border-slate-700 rounded-xl p-3.5 text-sm text-slate-200 leading-relaxed whitespace-pre-line"></div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Alt Navigasyon Barı -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 flex justify-around py-2.5 z-20 safe-bottom">
+        <button onclick="switchTab('dashboard', this)" class="nav-btn text-emerald-400 flex flex-col items-center text-xs font-semibold">
+            <span class="text-xl mb-0.5">📊</span>
+            Takip
+        </button>
+        <button onclick="switchTab('camera', this)" class="nav-btn text-slate-400 flex flex-col items-center text-xs font-semibold">
+            <span class="text-xl mb-0.5">📸</span>
+            Kalori Çek
+        </button>
+        <button onclick="switchTab('coach', this)" class="nav-btn text-slate-400 flex flex-col items-center text-xs font-semibold">
+            <span class="text-xl mb-0.5">🤖</span>
+            AI Koç & Tarif
+        </button>
+    </nav>
+
+    <!-- Ayarlar Modalı (API Key ve Hedefler) -->
+    <div id="settingsModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl p-5 w-full max-w-sm space-y-4">
+            <h3 class="text-lg font-bold text-white">⚙️ Ayarlar & Hedefler</h3>
+            
+            <div>
+                <label class="block text-xs text-slate-400 mb-1">Gemini API Anahtarı (Zorunlu)</label>
+                <input type="password" id="apiKeyInput" placeholder="AIzaSy..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+                <p class="text-[10px] text-slate-500 mt-1">Anahtar sadece kendi telefonunun hafızasında saklanır.</p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Kalori Hedefi</label>
+                    <input type="number" id="targetCalInput" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-2 text-sm text-white">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Protein (g)</label>
+                    <input type="number" id="targetProInput" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-2 text-sm text-white">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Su (ml)</label>
+                    <input type="number" id="targetWaterInput" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-2 text-sm text-white">
+                </div>
+            </div>
+
+            <div class="flex gap-2 pt-2">
+                <button onclick="closeSettings()" class="flex-1 bg-slate-800 text-slate-300 py-2.5 rounded-xl text-sm font-semibold">İptal</button>
+                <button onclick="saveSettings()" class="flex-1 bg-emerald-500 text-slate-950 py-2.5 rounded-xl text-sm font-bold">Kaydet</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Varsayılan Veriler ve Hafıza Yönetimi
+        let appData = JSON.parse(localStorage.getItem('fitAI_data')) || {
+            date: new Date().toLocaleDateString('tr-TR'),
+            cal: 0, pro: 0, carb: 0, fat: 0,
+            water: 0, steps: 0,
+            meals: []
+        };
+
+        let settings = JSON.parse(localStorage.getItem('fitAI_settings')) || {
+            apiKey: '',
+            targetCal: 2500,
+            targetPro: 180,
+            targetWater: 3000
+        };
+
+        let currentAnalyzedMeal = null;
+        let selectedImageBase64 = null;
+        let selectedImageMime = null;
+
+        // Sayfa Yüklendiğinde Çalışır
+        window.onload = () => {
+            const today = new Date().toLocaleDateString('tr-TR');
+            document.getElementById('currentDate').innerText = today;
+            if (appData.date !== today) {
+                // Yeni güne geçildiyse otomatik sıfırla
+                appData = { date: today, cal: 0, pro: 0, carb: 0, fat: 0, water: 0, steps: 0, meals: [] };
+                saveData();
+            }
+            updateUI();
+            if (!settings.apiKey) {
+                openSettings();
+            }
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('sw.js').catch(() => {});
+            }
+        };
+
+        function saveData() {
+            localStorage.setItem('fitAI_data', JSON.stringify(appData));
+            updateUI();
+        }
+
+        function updateUI() {
+            document.getElementById('calConsumed').innerText = Math.round(appData.cal);
+            document.getElementById('calTargetDisplay').innerText = settings.targetCal;
+            document.getElementById('proConsumed').innerText = Math.round(appData.pro);
+            document.getElementById('proTargetDisplay').innerText = settings.targetPro;
+            document.getElementById('carbConsumed').innerText = Math.round(appData.carb);
+            document.getElementById('fatConsumed').innerText = Math.round(appData.fat);
+
+            const calPct = Math.min((appData.cal / settings.targetCal) * 100, 100);
+            document.getElementById('calProgressBar').style.width = calPct + '%';
+
+            document.getElementById('waterConsumed').innerText = appData.water;
+            document.getElementById('waterTargetDisplay').innerText = settings.targetWater;
+            const waterPct = Math.min((appData.water / settings.targetWater) * 100, 100);
+            document.getElementById('waterProgressBar').style.width = waterPct + '%';
+
+            document.getElementById('stepsCount').innerText = appData.steps.toLocaleString('tr-TR');
+
+            const list = document.getElementById('mealHistoryList');
+            if (appData.meals.length === 0) {
+                list.innerHTML = '<li class="text-slate-500 text-xs italic">Henüz öğün eklenmedi.</li>';
+            } else {
+                list.innerHTML = appData.meals.map((m, idx) => `
+                    <li class="flex justify-between items-center bg-slate-900/80 p-2.5 rounded-xl border border-slate-700/50">
+                        <div>
+                            <div class="font-semibold text-white text-xs">${m.name}</div>
+                            <div class="text-[11px] text-slate-400">${m.cal} kcal • ${m.pro}g P • ${m.carb}g K • ${m.fat}g Y</div>
+                        </div>
+                        <button onclick="deleteMeal(${idx})" class="text-rose-400 text-xs px-2 py-1">Sil</button>
+                    </li>
+                `).join('');
+            }
+        }
+
+        function addWater(amount) {
+            appData.water = Math.max(0, appData.water + amount);
+            saveData();
+        }
+
+        function addSteps(amount) {
+            appData.steps += amount;
+            saveData();
+        }
+
+        function setManualSteps() {
+            const val = parseInt(document.getElementById('manualStepsInput').value);
+            if (!isNaN(val) && val > 0) {
+                appData.steps += val;
+                document.getElementById('manualStepsInput').value = '';
+                saveData();
+            }
+        }
+
+        function deleteMeal(index) {
+            const m = appData.meals[index];
+            appData.cal = Math.max(0, appData.cal - m.cal);
+            appData.pro = Math.max(0, appData.pro - m.pro);
+            appData.carb = Math.max(0, appData.carb - m.carb);
+            appData.fat = Math.max(0, appData.fat - m.fat);
+            appData.meals.splice(index, 1);
+            saveData();
+        }
+
+        function resetDay() {
+            if (confirm('Bugünün tüm kalori, su ve adım verileri sıfırlansın mı?')) {
+                appData = { date: new Date().toLocaleDateString('tr-TR'), cal: 0, pro: 0, carb: 0, fat: 0, water: 0, steps: 0, meals: [] };
+                saveData();
+            }
+        }
+
+        // Sekme Geçişleri
+        function switchTab(tabName, btn) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById('tab-' + tabName).classList.add('active');
+            document.querySelectorAll('.nav-btn').forEach(b => {
+                b.classList.remove('text-emerald-400');
+                b.classList.add('text-slate-400');
+            });
+            btn.classList.remove('text-slate-400');
+            btn.classList.add('text-emerald-400');
+        }
+
+        // Ayarlar
+        function openSettings() {
+            document.getElementById('apiKeyInput').value = settings.apiKey;
+            document.getElementById('targetCalInput').value = settings.targetCal;
+            document.getElementById('targetProInput').value = settings.targetPro;
+            document.getElementById('targetWaterInput').value = settings.targetWater;
+            document.getElementById('settingsModal').classList.remove('hidden');
+        }
+        function closeSettings() {
+            document.getElementById('settingsModal').classList.add('hidden');
+        }
+        function saveSettings() {
+            settings.apiKey = document.getElementById('apiKeyInput').value.trim();
+            settings.targetCal = parseInt(document.getElementById('targetCalInput').value) || 2500;
+            settings.targetPro = parseInt(document.getElementById('targetProInput').value) || 180;
+            settings.targetWater = parseInt(document.getElementById('targetWaterInput').value) || 3000;
+            localStorage.setItem('fitAI_settings', JSON.stringify(settings));
+            closeSettings();
+            updateUI();
+        }
+
+        // Fotoğraf Sıkıştırma ve Önizleme (iPhone yüksek çözünürlüklü fotoğrafları hızlı göndersin diye)
+        function previewAndAnalyzeImage(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const MAX_WIDTH = 800;
+                    const scaleSize = MAX_WIDTH / img.width;
+                    canvas.width = MAX_WIDTH;
+                    canvas.height = img.height * scaleSize;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    
+                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+                    document.getElementById('foodImagePreview').src = compressedDataUrl;
+                    document.getElementById('imagePreviewContainer').classList.remove('hidden');
+                    document.getElementById('analysisResultCard').classList.add('hidden');
+                    
+                    selectedImageBase64 = compressedDataUrl.split(',')[1];
+                    selectedImageMime = 'image/jpeg';
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Gemini API ile Fotoğraf Analizi
+        async function analyzeFoodWithGemini() {
+            if (!settings.apiKey) { alert('Lütfen önce sağ üstteki ayarlardan Gemini API anahtarını gir!'); openSettings(); return; }
+            if (!selectedImageBase64) return;
+
+            document.getElementById('cameraLoading').classList.remove('hidden');
+            document.getElementById('analysisResultCard').classList.add('hidden');
+
+            const prompt = `Bu yemek fotoğrafını analiz et. Porsiyonları tahmin et ve toplam besin değerlerini hesapla. Yanıtını SADECE aşağıdaki JSON formatında ver, başka hiçbir açıklama veya markdown ekleme:
+            {"name": "Yemeğin kısa adı", "desc": "İçindekiler ve tahmini gramaj özeti", "cal": 500, "pro": 35, "carb": 45, "fat": 15}`;
+
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${settings.apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{
+                            parts: [
+                                { text: prompt },
+                                { inline_data: { mime_type: selectedImageMime, data: selectedImageBase64 } }
+                            ]
+                        }]
+                    })
+                });
+
+                const data = await response.json();
+                let rawText = data.candidates[0].content.parts[0].text;
+                rawText = rawText.replace(/```json/g, '').replace(/```/g, '').trim();
+                const parsed = JSON.parse(rawText);
+
+                currentAnalyzedMeal = parsed;
+                document.getElementById('detectedFoodName').innerText = parsed.name;
+                document.getElementById('detectedFoodDesc').innerText = parsed.desc;
+                document.getElementById('resCal').innerText = parsed.cal + ' kcal';
+                document.getElementById('resPro').innerText = parsed.pro + 'g';
+                document.getElementById('resCarb').innerText = parsed.carb + 'g';
+                document.getElementById('resFat').innerText = parsed.fat + 'g';
+
+                document.getElementById('analysisResultCard').classList.remove('hidden');
+            } catch (err) {
+                alert('Analiz sırasında bir hata oluştu. API anahtarını ve internet bağlantını kontrol et.');
+                console.error(err);
+            } finally {
+                document.getElementById('cameraLoading').classList.add('hidden');
+            }
+        }
+
+        function addAnalyzedMealToDaily() {
+            if (!currentAnalyzedMeal) return;
+            appData.cal += Number(currentAnalyzedMeal.cal);
+            appData.pro += Number(currentAnalyzedMeal.pro);
+            appData.carb += Number(currentAnalyzedMeal.carb);
+            appData.fat += Number(currentAnalyzedMeal.fat);
+            appData.meals.push(currentAnalyzedMeal);
+            saveData();
+            alert('Öğün günlük takibine eklendi!');
+            document.getElementById('analysisResultCard').classList.add('hidden');
+            document.getElementById('imagePreviewContainer').classList.add('hidden');
+        }
+
+        // AI Koç & Tarif Fonksiyonları
+        function askMacroBasedMeal() {
+            const remCal = Math.max(0, settings.targetCal - appData.cal);
+            const remPro = Math.max(0, settings.targetPro - appData.pro);
+            const prompt = `Bugün hedefime ulaşmak için yaklaşık ${Math.round(remCal)} kcal ve ${Math.round(remPro)}g protein açığım kaldı. Buna uygun, pratik ve lezzetli 2 öğün önerisi verir misin? Makrolarını da yaz.`;
+            quickPrompt(prompt);
+        }
+
+        function sendCoachMessage() {
+            const userText = document.getElementById('coachInput').value.trim();
+            if (!userText) return;
+            const remCal = Math.max(0, settings.targetCal - appData.cal);
+            const remPro = Math.max(0, settings.targetPro - appData.pro);
+            const fullPrompt = `Sen bir spor ve beslenme koçusun. Kullanıcının bugün kalan kalori hakkı: ${Math.round(remCal)} kcal, kalan protein ihtiyacı: ${Math.round(remPro)}g. Kullanıcının isteği: "${userText}". Kısa, net, uygulanabilir tarifler ve makrolarını ver.`;
+            quickPrompt(fullPrompt);
+        }
+
+        async function quickPrompt(promptText) {
+            if (!settings.apiKey) { alert('Lütfen önce sağ üstteki ayarlardan Gemini API anahtarını gir!'); openSettings(); return; }
+
+            document.getElementById('coachLoading').classList.remove('hidden');
+            document.getElementById('coachResponseBox').classList.add('hidden');
+
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${settings.apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: promptText }] }]
+                    })
+                });
+
+                const data = await response.json();
+                const reply = data.candidates[0].content.parts[0].text;
+                
+                const box = document.getElementById('coachResponseBox');
+                box.innerText = reply;
+                box.classList.remove('hidden');
+            } catch (err) {
+                alert('Bağlantı hatası oluştu. API anahtarını kontrol et.');
+            } finally {
+                document.getElementById('coachLoading').classList.add('hidden');
+            }
+        }
+    </script>
+</body>
+</html>
